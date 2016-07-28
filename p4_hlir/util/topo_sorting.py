@@ -25,7 +25,7 @@ class Node(object):
         return self.n.name
 
     def print_(self):
-        print "node", self, "edges:", ", ".join([str(n) for n in self.edges])
+        print("node", self, "edges:", ", ".join([str(n) for n in self.edges]))
         for n in self.edges:
             n.print_()
 
@@ -48,7 +48,7 @@ class Graph(object):
         def visit(node, topo_sorting, sequence = None):
             if sequence is not None: sequence += [str(node)]
             if node._behavioral_topo_sorting_mark == 1:
-                if sequence is not None: print "cycle", sequence
+                if sequence is not None: print("cycle", sequence)
                 return False
             if node._behavioral_topo_sorting_mark != 2:
                 node._behavioral_topo_sorting_mark = 1
@@ -66,16 +66,16 @@ class Graph(object):
         has_cycle = False
         topo_sorting = []
         
-        for node in self.nodes.values():
+        for node in list(self.nodes.values()):
             # 0 is unmarked, 1 is temp, 2 is permanent
             node._behavioral_topo_sorting_mark = 0
-        for node in self.nodes.values():
+        for node in list(self.nodes.values()):
             if node._behavioral_topo_sorting_mark == 0:
                 if not visit(node, topo_sorting, sequence = []):
                     has_cycle = True
                     break
         # removing mark
-        for node in self.nodes.values():
+        for node in list(self.nodes.values()):
             del node._behavioral_topo_sorting_mark
 
         assert(not has_cycle)

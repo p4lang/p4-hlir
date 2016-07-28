@@ -20,7 +20,7 @@ import p4_hlir.hlir.p4 as p4
 import os
 import subprocess
 import argparse
-import dependency_graph
+from . import dependency_graph
 
 def get_call_name (node, exit_node=None):
     if node:
@@ -42,7 +42,7 @@ def dump_table(node, exit_node, visited=None):
     elif type(node) is p4.p4_conditional_node:
         p += "   %s [shape=box label=\"%s\"];\n" % (get_call_name(node), str(node.condition))
             
-    for label, next_node in node.next_.items():
+    for label, next_node in list(node.next_.items()):
         if type(node) is p4.p4_table:
             arrowhead = "normal"
             if type(label) is str:
@@ -85,12 +85,12 @@ def dump_parser(node, visited=None):
         p+="}"
     p += "}\"];\n"
 
-    for case, target in node.branch_to.items():
+    for case, target in list(node.branch_to.items()):
         label = ""
         if type(case) is not list:
             case = [case]
         for caseval in case:
-            if type(caseval) is int or type(caseval) is long:
+            if type(caseval) is int or type(caseval) is int:
                 label += hex(caseval) + ", "
             elif caseval == p4.P4_DEFAULT:
                 label += "default, "
@@ -104,7 +104,7 @@ def dump_parser(node, visited=None):
 
         p += "   %s -> %s [label=\"%s\"];\n" % (node.name, dst_name, label)
 
-        for _, target in node.branch_to.items():
+        for _, target in list(node.branch_to.items()):
             if type(target) is p4.p4_parse_state and target.name not in visited:
                 p += dump_parser(target, visited)
 
@@ -138,7 +138,7 @@ def export_parse_graph(hlir, filebase, gen_dir):
     try:
         generate_graph_png(filename_dot, filename_png)
     except:
-        print 'Generating eps'
+        print('Generating eps')
         generate_graph_eps(filename_dot, filename_eps)
 
 
@@ -147,7 +147,7 @@ def export_table_graph(hlir, filebase, gen_dir, predecessors=False):
     program_str += "   buffer [shape=doublecircle];\n"
     program_str += "   egress [shape=doublecircle];\n"
 
-    for entry_point, invokers in hlir.p4_ingress_ptr.items():
+    for entry_point, invokers in list(hlir.p4_ingress_ptr.items()):
         if predecessors:
             for invoker in invokers:
                 program_str += "   %s [label=%s shape=doublecircle];\n" % ("__parser_"+invoker.name, invoker.name)
@@ -170,20 +170,20 @@ def export_table_graph(hlir, filebase, gen_dir, predecessors=False):
     try:
         generate_graph_png(filename_dot, filename_png)
     except:
-        print 'Generating eps'
+        print('Generating eps')
         generate_graph_eps(filename_dot, filename_eps)
 
 def export_table_dependency_graph(hlir, filebase, gen_dir, show_conds = False):
-    print 
-    print "TABLE DEPENDENCIES..."
+    print() 
+    print("TABLE DEPENDENCIES...")
 
-    print
-    print "INGRESS PIPELINE"
+    print()
+    print("INGRESS PIPELINE")
 
     filename_dot = os.path.join(gen_dir, filebase + ".ingress.tables_dep.dot")
     graph = dependency_graph.build_table_graph_ingress(hlir)
     min_stages = graph.count_min_stages(show_conds = show_conds)
-    print "pipeline ingress requires at least", min_stages, "stages"
+    print("pipeline ingress requires at least", min_stages, "stages")
     with open(filename_dot, 'w') as dotf:
         graph.generate_dot(out = dotf)
     
@@ -192,16 +192,16 @@ def export_table_dependency_graph(hlir, filebase, gen_dir, show_conds = False):
     try:
         generate_graph_png(filename_dot, filename_png)
     except:
-        print 'Generating eps'
+        print('Generating eps')
         generate_graph_eps(filename_dot, filename_eps)
 
-    print
-    print "EGRESS PIPELINE"
+    print()
+    print("EGRESS PIPELINE")
     if hlir.p4_egress_ptr:
         filename_dot = os.path.join(gen_dir, filebase + ".egress.tables_dep.dot")
         graph = dependency_graph.build_table_graph_egress(hlir)
         min_stages = graph.count_min_stages(show_conds = show_conds)
-        print "pipeline egress requires at least", min_stages, "stages"
+        print("pipeline egress requires at least", min_stages, "stages")
         with open(filename_dot, 'w') as dotf:
             graph.generate_dot(out = dotf)
 
@@ -210,9 +210,9 @@ def export_table_dependency_graph(hlir, filebase, gen_dir, show_conds = False):
         try:
             generate_graph_png(filename_dot, filename_png)
         except:
-            print 'Generating eps'
+            print('Generating eps')
             generate_graph_eps(filename_dot, filename_eps)
     else:
-        print "Egress pipeline is empty"
+        print("Egress pipeline is empty")
 
-    print
+    print()

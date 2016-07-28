@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from ast import *
+from .ast import *
 
 
 def mark_used_P4Program(self, objects, types = None):

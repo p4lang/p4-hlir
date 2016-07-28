@@ -13,14 +13,14 @@
 # limitations under the License.
 
 import os
-from frontend.tokenizer import *
-from frontend.parser import *
-from frontend.preprocessor import Preprocessor, PreprocessorException
-from frontend.semantic_check import P4SemanticChecker
-from frontend.dumper import P4HlirDumper
-from frontend.ast import P4Program
+from .frontend.tokenizer import *
+from .frontend.parser import *
+from .frontend.preprocessor import Preprocessor, PreprocessorException
+from .frontend.semantic_check import P4SemanticChecker
+from .frontend.dumper import P4HlirDumper
+from .frontend.ast import P4Program
 from collections import OrderedDict
-import hlir.p4 as p4
+from p4_hlir.hlir import p4
 import itertools
 import logging
 import json
@@ -61,7 +61,7 @@ class HLIR():
         self.p4_ingress_ptr = {}
         self.p4_egress_ptr = None
 
-        self.primitives = json.loads(pkg_resources.resource_string('p4_hlir.frontend', 'primitives.json'))
+        self.primitives = json.loads(pkg_resources.resource_string('p4_hlir.frontend', 'primitives.json').decode())
 
 
     def version(self):
@@ -81,7 +81,7 @@ class HLIR():
 
     def build(self, optimize=True, analyze=True, dump_preprocessed=False):
         if len(self.source_files) == 0:
-            print "no source file to process"
+            print("no source file to process")
             return False
 
         # Preprocess all program text
@@ -94,7 +94,7 @@ class HLIR():
                 absolute_source = os.path.join(os.getcwd(), p4_source)
 
                 if not self._check_source_path(absolute_source):
-                    print "Source file '" + p4_source + "' could not be opened or does not exist."
+                    print("Source file '" + p4_source + "' could not be opened or does not exist.")
                     return False
 
                 preprocessed_sources.append(preprocessor.preprocess_file(
@@ -109,7 +109,7 @@ class HLIR():
                 ))
 
         except PreprocessorException as e:
-            print str(e)
+            print(str(e))
             return False
 
         # Parse preprocessed text
@@ -117,23 +117,23 @@ class HLIR():
         for preprocessed_source in preprocessed_sources:
             p4_objects, errors_cnt = P4Parser().parse(preprocessed_source)
             if errors_cnt > 0:
-                print errors_cnt, "errors during parsing"
-                print "Interrupting compilation"
+                print(errors_cnt, "errors during parsing")
+                print("Interrupting compilation")
                 return False
             all_p4_objects += p4_objects
 
-        print "parsing successful"
+        print("parsing successful")
         p4_program = P4Program("", -1, all_p4_objects)
 
         # Semantic checking, round 1
         sc = P4SemanticChecker()
         errors_cnt = sc.semantic_check(p4_program, self.primitives)
         if errors_cnt > 0:
-            print errors_cnt, "errors during semantic checking"
-            print "Interrupting compilation"
+            print(errors_cnt, "errors during semantic checking")
+            print("Interrupting compilation")
             return False
         else:
-            print "semantic checking successful"
+            print("semantic checking successful")
 
         # Dump AST to HLIR objects
         d = P4HlirDumper()
@@ -145,7 +145,7 @@ class HLIR():
         try:
             p4.p4_validate(self)
         except p4.p4_compiler_msg as e:
-            print e
+            print(e)
             return False
 
         # Perform target-agnostic optimizations

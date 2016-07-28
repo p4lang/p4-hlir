@@ -12,9 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from p4_core import *
-from p4_expressions import p4_expression
-from p4_sized_integer import p4_sized_integer
+from .p4_core import *
+from .p4_expressions import p4_expression
+from .p4_sized_integer import p4_sized_integer
 
 import os
 import ast
@@ -203,7 +203,7 @@ class p4_header_instance (p4_object):
         self.header_type = hlir.p4_headers[self.header_type]
 
         field_offset = 0
-        for field in self.header_type.layout.items():
+        for field in list(self.header_type.layout.items()):
             if not self.metadata:
                 init_value = None
             else:
@@ -213,14 +213,14 @@ class p4_header_instance (p4_object):
             self.fields.append(p4_field (hlir,
                                             self, field[0], field[1], attrs,
                                             field_offset, init_value))
-            if type(field[1]) is int or type(field[1]) is long:
+            if type(field[1]) is int or type(field[1]) is int:
                 field_offset += field[1]
             else:
                 field_offset = P4_AUTO_WIDTH
                 break
 
         if field_offset == P4_AUTO_WIDTH:
-            reverse_fields = self.header_type.layout.items()
+            reverse_fields = list(self.header_type.layout.items())
             reverse_fields.reverse()
             field_offset = 0
             for field in reverse_fields:
@@ -228,7 +228,7 @@ class p4_header_instance (p4_object):
                     init_value = None
                 else:
                     init_value = self.initializer.get(field[0], "0")
-                if type(field[1]) is int or type(field[1]) is long:
+                if type(field[1]) is int or type(field[1]) is int:
                     field_offset -= field[1]
                     attrs = self.header_type.attributes[field[0]]
                     self.fields.append(p4_field (hlir,
@@ -253,7 +253,7 @@ class p4_header (p4_object):
             return 
 
         self.flex_width = False
-        for field, width in self.layout.items():
+        for field, width in list(self.layout.items()):
             if width == P4_AUTO_WIDTH:
                 self.flex_width = True
 

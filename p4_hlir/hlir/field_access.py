@@ -12,8 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import p4
-from analysis_utils import retrieve_from_one_action
+from . import p4
+from .analysis_utils import retrieve_from_one_action
 
 """
 This module annotates the HLIR p4_field objects with access information
@@ -41,7 +41,7 @@ def _get_fields_accessed_pipeline(root_p4_table,
 
 def annotate_hlir(hlir):
     fields_read_ingress, fields_write_ingress = set(), set()
-    for ingress_entry in hlir.p4_ingress_ptr.keys():
+    for ingress_entry in list(hlir.p4_ingress_ptr.keys()):
         _get_fields_accessed_pipeline(ingress_entry,
                                       fields_read_ingress, fields_write_ingress)
     for field in fields_read_ingress:

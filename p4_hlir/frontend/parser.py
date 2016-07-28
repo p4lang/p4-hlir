@@ -13,8 +13,8 @@
 # limitations under the License.
 
 from ply import yacc
-from tokenizer import P4Lexer
-from ast import *
+from .tokenizer import P4Lexer
+from .ast import *
 
 class P4Parser:
     def __init__(self):
@@ -63,7 +63,7 @@ class P4Parser:
 
     def print_error(self, lineno, msg):
         self.errors_cnt += 1
-        print "parse error in file", self.lexer.filename, "at line", lineno, ":", msg
+        print("parse error in file", self.lexer.filename, "at line", lineno, ":", msg)
 
     def get_filename(self):
         return self.lexer.filename

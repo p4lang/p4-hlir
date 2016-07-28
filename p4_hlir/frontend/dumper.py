@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from ast import *
+from .ast import *
 from collections import OrderedDict
 import json
 import os
@@ -43,31 +43,6 @@ from p4_hlir.hlir.p4_tables import (
 from p4_hlir.hlir.p4_expressions import p4_expression
 from p4_hlir.hlir.p4_sized_integer import p4_sized_integer
 
-def _decode_list(data):
-    rv = []
-    for item in data:
-        if isinstance(item, unicode):
-            item = item.encode('utf-8')
-        elif isinstance(item, list):
-            item = _decode_list(item)
-        elif isinstance(item, dict):
-            item = _decode_dict(item)
-        rv.append(item)
-    return rv
-
-def _decode_dict(data):
-    rv = {}
-    for key, value in data.iteritems():
-        if isinstance(key, unicode):
-            key = key.encode('utf-8')
-        if isinstance(value, unicode):
-            value = value.encode('utf-8')
-        elif isinstance(value, list):
-            value = _decode_list(value)
-        elif isinstance(value, dict):
-            value = _decode_dict(value)
-        rv[key] = value
-    return rv
 
 class P4HlirDumper:
     def __init__(self):
@@ -138,7 +113,7 @@ class P4HlirDumper:
         P4ParserExceptionReturn.dump_to_p4 = dump_to_p4_P4ParserExceptionReturn
 
     def dump_to_p4(self, hlir, p4_program, primitives):
-        self._dump_std_primitives(hlir, _decode_dict(primitives))
+        self._dump_std_primitives(hlir, primitives)
         p4_program.dump_to_p4(hlir)
 
 
@@ -155,11 +130,11 @@ class P4HlirDumper:
             "register" : p4_register,
         }
 
-        for name, data in primitives.items():
+        for name, data in list(primitives.items()):
             properties = data["properties"]
             signature = data["args"]
             signature_flags = {}
-            for formal, props in properties.items():
+            for formal, props in list(properties.items()):
                 signature_flags[formal] = {}
                 access = P4_WRITE if props["access"] == "write" else\
                          P4_READ
@@ -204,7 +179,7 @@ def dump_to_p4_P4HeaderType(self, hlir):
     if self.length:
         length = self.length.dump_to_p4(hlir)
     if not flex_width and total_length % 8 != 0:
-        print "Header type %s not byte-aligned, adding padding" % self.name
+        print("Header type %s not byte-aligned, adding padding" % self.name)
         layout["_padding"] = 8 - (total_length % 8)
         attributes["_padding"] = set()
         total_length += layout["_padding"]
@@ -226,7 +201,7 @@ def dump_to_p4_P4HeaderInstance(self, hlir):
 
 def dump_to_p4_P4HeaderInstanceRegular(self, hlir):
     if self.size:
-        index_range = range(0, self.size.i) + [P4_NEXT, P4_LAST]
+        index_range = list(range(0, self.size.i)) + [P4_NEXT, P4_LAST]
         max_index = self.size.i - 1
     else:
         index_range = [None]
@@ -514,7 +489,7 @@ def dump_to_p4_P4TableFieldMatch(self, hlir):
 
     if self.match_type not in match_types:
         # TODO
-        print "match type not supported by target"
+        print("match type not supported by target")
         return
     match_type = match_types[self.match_type]
 

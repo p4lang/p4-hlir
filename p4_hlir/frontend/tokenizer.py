@@ -49,7 +49,7 @@ class P4Lexer:
         return token.lexpos - last_cr
 
     def _error(self, s, token):
-        print s, "in file", self.filename, "at line", self.get_lineno()
+        print(s, "in file", self.filename, "at line", self.get_lineno())
         self.errors_cnt += 1
 
     keywords = (
@@ -307,4 +307,4 @@ class P4Lexer:
         while True:
              tok = self.lexer.token()
              if not tok: break
-             print tok
+             print(tok)

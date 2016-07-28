@@ -12,9 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from p4_core import *
-import p4_headers
-import p4_tables
+from .p4_core import *
+from . import p4_headers
+from . import p4_tables
 import logging
 
 p4_stateful_keywords = p4_create_enum("p4_counter_keywords", [

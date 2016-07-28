@@ -12,11 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from ast import *
+from .ast import *
 from collections import defaultdict
 import json
 import os
-import unused_removal
+from . import unused_removal
 
 class ObjectTable:
     def __init__(self):
@@ -228,7 +228,7 @@ class P4SemanticChecker:
     def _add_std_primitives(self, p4_program,
                             primitives):
         std_primitives = []
-        for name, data in primitives.items():
+        for name, data in list(primitives.items()):
             # TODO: actual file and linenumber
             properties = data["properties"]
             formals = data["args"]

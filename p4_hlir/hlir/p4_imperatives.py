@@ -12,12 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from p4_core import *
-from p4_expressions import *
-import p4_headers
-import p4_tables
-import p4_stateful
-import p4_imperatives
+from .p4_core import *
+from .p4_expressions import *
+from . import p4_headers
+from . import p4_tables
+from . import p4_stateful
+from . import p4_imperatives
 
 import logging
 
@@ -72,7 +72,7 @@ class p4_action (p4_object):
             sig_flags = self.signature_flags[param_name]
             if "type" in sig_flags:
                 if int in sig_flags["type"]:
-                    sig_flags["type"].add(long)
+                    sig_flags["type"].add(int)
             else:
                 raise Exception("Malformed action primitive "+self.name+" is missing type for argument "+param_name)
 
@@ -227,7 +227,7 @@ class p4_action (p4_object):
                             populated_arg = arg
                             break
                     elif type(arg) is p4_expression:
-                        if param_type in {int, long}:
+                        if param_type in {int, int}:
                             populated_arg = arg
                     else:
                         try:
@@ -313,10 +313,10 @@ def p4_action_validate_types(hlir):
                 called_actions
             )
 
-    for action in hlir.p4_actions.values():
+    for action in list(hlir.p4_actions.values()):
         action.flatten(hlir)
 
-    for action in hlir.p4_actions.values():
+    for action in list(hlir.p4_actions.values()):
         for call in action.flat_call_sequence:
             for arg_idx, arg in enumerate(call[1]):
                 if isinstance(arg, p4_expression):

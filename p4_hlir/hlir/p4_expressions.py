@@ -14,13 +14,13 @@
 
 import operator
 import ast
-import p4_headers
+from . import p4_headers
 
 ops = [
     (ast.Add, operator.add, "+"),
     (ast.Sub, operator.sub, "-"),
     (ast.Mult, operator.mul, "*"),
-    (ast.Div, operator.div, "/"),
+    (ast.Div, operator.truediv, "/"),
     (ast.Mod, operator.mod, "%"),
     (ast.Pow, operator.pow, "**"),
     (ast.LShift, operator.lshift, "<<"),

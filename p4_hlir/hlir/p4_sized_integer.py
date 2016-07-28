@@ -38,19 +38,19 @@ class p4_sized_integer(int):
 
 def test():
     i = p4_sized_integer(100)
-    print i, i.width
+    print(i, i.width)
     assert(i == 100 and i.width == 7)
 
     i = p4_sized_integer(128, width = 6)
-    print i, i.width
+    print(i, i.width)
     assert(i == 0 and i.width == 6)
 
     i = p4_sized_integer(65530, width = 16)
-    print i, i.width
+    print(i, i.width)
     assert(i == 65530 and i.width == 16)
 
     i = p4_sized_integer(65530, width = 32)
-    print i, i.width
+    print(i, i.width)
     assert(i == 65530 and i.width == 32)
 
 if __name__ == "__main__":

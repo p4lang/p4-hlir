@@ -13,7 +13,7 @@
 # limitations under the License.
 
 import itertools
-import p4
+from . import p4
 from collections import defaultdict
 
 def _get_extracted_headers(parse_state):
@@ -110,10 +110,10 @@ class Solver():
         self.compatible_headers = {}
         self.implied_headers = {}
         all_headers = set()
-        for _, hdr in hlir.p4_header_instances.items():
+        for _, hdr in list(hlir.p4_header_instances.items()):
             if hdr.metadata or hdr.virtual: continue
             all_headers.add(hdr)
-        for _, hdr in hlir.p4_header_instances.items():
+        for _, hdr in list(hlir.p4_header_instances.items()):
             if hdr.metadata or hdr.virtual: continue
             self.compatible_headers[hdr] = set()
             self.implied_headers[hdr] = all_headers.copy()
