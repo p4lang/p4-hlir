@@ -32,7 +32,7 @@ class Types:
      action_profile,
      action_selector,
      control_function,
-     parser_exception) = range(22)
+     parser_exception) = list(range(22))
 
     types_to_names = {
         header_type : "header type",
@@ -78,7 +78,7 @@ class P4TreeNode(object):
     @classmethod
     def print_error(cls, msg):
         cls.errors_cnt += 1
-        print "Semantic error: " + msg
+        print("Semantic error: " + msg)
 
     @classmethod
     def get_errors_cnt(cls):
@@ -91,7 +91,7 @@ class P4TreeNode(object):
     @classmethod
     def print_warning(cls, msg):
         cls.warnings_cnt += 1
-        print "Semantic warning: " + msg
+        print("Semantic warning: " + msg)
 
 class P4Program(P4TreeNode):
     def __init__(self, filename, lineno, objects):

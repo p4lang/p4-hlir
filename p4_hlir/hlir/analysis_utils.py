@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import p4
+from . import p4
 
 _include_valid = False
 
@@ -121,7 +121,7 @@ def retrieve_from_one_action(action):
                 continue
             # TODO: nested function calls?
             else:
-                print type(arg), arg
+                print(type(arg), arg)
                 assert(False)
 
     action_fields.update(action_fields_read)

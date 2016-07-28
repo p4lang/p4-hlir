@@ -12,12 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import p4
+from . import p4
 import sys
 from collections import defaultdict
-from dependencies import *
+from .dependencies import *
 import itertools
-from analysis_utils import retrieve_from_one_action, reset_state
+from .analysis_utils import retrieve_from_one_action, reset_state
 import logging
 
 """
@@ -283,7 +283,7 @@ class rmt_table_graph():
         if type(table) is p4.p4_table or\
            type(table) is p4.p4_conditional_node:
             return table in self._p4_visited
-        print type(table)
+        print(type(table))
         assert(False)
 
     def _add_table(self, table_rmt):
@@ -347,7 +347,7 @@ class rmt_table_graph():
                 return False
             if cur.mark != 2:
                 cur.mark = 1
-                for dependency in cur.next_tables.values():
+                for dependency in list(cur.next_tables.values()):
                     next_table = dependency.to
                     if not visit(next_table, sorted_list):
                         return False
@@ -357,15 +357,15 @@ class rmt_table_graph():
 
         has_cycle = False
         sorted_list = []
-        for n in self._nodes.values():
+        for n in list(self._nodes.values()):
             # 0 is unmarked, 1 is temp, 2 is permanent
             n.mark = 0
-        for n in self._nodes.values():
+        for n in list(self._nodes.values()):
             if n.mark == 0:
                 if not visit(n, sorted_list):
                     has_cycle = True
                     break
-        for n in self._nodes.values():
+        for n in list(self._nodes.values()):
             del n.mark
 
         return has_cycle, sorted_list
@@ -388,7 +388,7 @@ class rmt_table_graph():
         # the most expensive dependency along the path)
         def transitive_reduction_rec(root_table, cur_table, root_neighbors,
                                      max_type_ = 0):
-            for dependency in cur_table.next_tables.values():
+            for dependency in list(cur_table.next_tables.values()):
                 if dependency.type_ <= 0: continue
                 max_type_tmp = max(max_type_, dependency.type_)
                 next_table = dependency.to
@@ -405,13 +405,13 @@ class rmt_table_graph():
                                          max_type_ = max_type_tmp)
 
         # apply the algo to every node in the graph
-        for table in self._nodes.values():
+        for table in list(self._nodes.values()):
             # build list of neigbors, with the associated cost
             neighbors = {}
-            for dependency in table.next_tables.values():
+            for dependency in list(table.next_tables.values()):
                 if dependency.type_ > 0:
                     neighbors[dependency.to] = dependency.type_
-            for dependency in table.next_tables.values():
+            for dependency in list(table.next_tables.values()):
                 if dependency.type_ > 0:
                     transitive_reduction_rec(table, dependency.to, neighbors,
                                              max_type_ = dependency.type_)
@@ -427,8 +427,8 @@ class rmt_table_graph():
         # recursively compute all possible dependencies in the graph (we will
         # run a transitive reduction algorithm later to remove redundancies)
 
-        for table in self._nodes.values():
-            for dependency in table.next_tables.values():
+        for table in list(self._nodes.values()):
+            for dependency in list(table.next_tables.values()):
                 next_table = dependency.to
                 dependency.resolve_type(Dependency.CONTROL_FLOW)
                 table.next_tables_control.add(next_table)
@@ -446,8 +446,8 @@ class rmt_table_graph():
             for next_table in table.next_tables_control:
                 resolve_rec(root_table, next_table, visited, action_set)
 
-        for table in self._nodes.values():
-            for dependency in table.next_tables.values():
+        for table in list(self._nodes.values()):
+            for dependency in list(table.next_tables.values()):
                 next_table = dependency.to
                 visited = set()
                 resolve_rec(table, next_table, visited, dependency.action_set)
@@ -468,7 +468,7 @@ class rmt_table_graph():
         out.write("digraph " + name + " {\n")
 
         # set conditional tables to be represented as boxes
-        for table in self._nodes.values():
+        for table in list(self._nodes.values()):
             if isinstance(table, rmt_conditional_table):
                 if with_condition_str:
                     label = "\"" + table.name + "\\n" +\
@@ -478,8 +478,8 @@ class rmt_table_graph():
                     label = table.name
                 out.write(table.name + " [shape=box " + label + "];\n")
 
-        for table in self._nodes.values():
-            for dependency in table.next_tables.values():
+        for table in list(self._nodes.values()):
+            for dependency in list(table.next_tables.values()):
                 if dependency.type_ < min_dep:
                     continue
                 if dependency.type_ == Dependency.REDUNDANT:
@@ -503,8 +503,8 @@ class rmt_table_graph():
         out.write("}\n")
 
     def annotate_hlir(self):
-        for table in self._nodes.values():
-            for dependency in table.next_tables.values():
+        for table in list(self._nodes.values()):
+            for dependency in list(table.next_tables.values()):
                 dep = dependency.get_p4_dep()
                 if not dep: continue # control flow...
                 dep.from_.dependencies_for[dep.to] = dep
@@ -526,30 +526,30 @@ def parse_p4_table_graph(table_graph, p4_node,
     if visited: return
 
     if(type(p4_node) is p4.p4_conditional_node):
-        for nt in next_tables.values():
+        for nt in list(next_tables.values()):
             if nt: parse_p4_table_graph(table_graph, nt, table,
                                            action_set = None)
 
     elif(type(p4_node) is p4.p4_table):
         table_actions = defaultdict(set)
         hit_miss = False
-        for a in next_tables.keys():
+        for a in list(next_tables.keys()):
             if a in {"hit", "miss"}:
                 hit_miss = True
                 break
             nt = next_tables[a]
             if nt: table_actions[nt].add(a)
         if hit_miss:
-            for hit_or_miss, nt in next_tables.items():
+            for hit_or_miss, nt in list(next_tables.items()):
                 if nt: parse_p4_table_graph(table_graph, nt, table,
                                                action_set = {hit_or_miss})
         else:
-            for nt, a_set in table_actions.items():
+            for nt, a_set in list(table_actions.items()):
                 parse_p4_table_graph(table_graph, nt, table,
                                         action_set = a_set)
                                    
     else:
-        print type(p4_node)
+        print(type(p4_node))
         assert(False)
 
 def rmt_build_table_graph(name, entry):
@@ -563,7 +563,7 @@ def rmt_build_table_graph(name, entry):
 
 # returns a rmt_table_graph object for ingress
 def rmt_build_table_graph_ingress(hlir):
-    return rmt_build_table_graph("ingress", hlir.p4_ingress_ptr.keys()[0])
+    return rmt_build_table_graph("ingress", list(hlir.p4_ingress_ptr.keys())[0])
 
 # returns a rmt_table_graph object for egress
 def rmt_build_table_graph_egress(hlir):

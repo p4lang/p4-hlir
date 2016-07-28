@@ -12,10 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from p4_core import *
-import p4_imperatives
-import p4_headers
-import exclusive_conditions
+from .p4_core import *
+from . import p4_imperatives
+from . import p4_headers
+from . import exclusive_conditions
 
 import os
 import ast
@@ -352,7 +352,7 @@ def _p4_control_flow_to_table_graph(hlir,
                 p.base_default_next = call_entry
 
         for parent in parents:
-            for label, edge in parent.next_.items():
+            for label, edge in list(parent.next_.items()):
                 if edge == None:
                     parent.next_[label] = call_entry
                     # call_entry.prev.add(parent)
@@ -398,7 +398,7 @@ def _set_modified_hdrs(hlir, entry_point, modified_hdrs):
             return
     except AttributeError:
         pass
-    for a, nt in entry_point.next_.items():
+    for a, nt in list(entry_point.next_.items()):
         if a in {True, False}:
             full_modified_hdrs = modified_hdrs
         elif a in {"hit", "miss"}:
@@ -415,7 +415,7 @@ def _find_unused_nodes_step(entry_point):
     if not entry_point: return
     if entry_point._mark_used: return
     entry_point._mark_used = True
-    for a, nt in entry_point.next_.items():
+    for a, nt in list(entry_point.next_.items()):
         _find_unused_nodes_step(nt)
 
 def _find_conditional_barrier(entry_point, node, visited):
@@ -444,9 +444,9 @@ def _find_conditional_barrier(entry_point, node, visited):
     if {True, False} <= diff_results:
         assert({True, False} == diff_results)
         cond = set()
-        for nt, v in results.items():
+        for nt, v in list(results.items()):
             if not v: continue
-            for a, n in entry_point.next_.items():
+            for a, n in list(entry_point.next_.items()):
                 if n == nt: cond.add(a)
         if len(cond) == 1: cond = cond.pop()
         else: cond = sorted_tuple_from_set(cond)
@@ -459,10 +459,10 @@ def _find_conditional_barrier(entry_point, node, visited):
             return r
 
 def _update_conditional_barriers(hlir):
-    for _, node in hlir.p4_nodes.items():
+    for _, node in list(hlir.p4_nodes.items()):
         if not node._mark_used: continue
         node.conditional_barrier = None
-        for ingress_ptr in hlir.p4_ingress_ptr.keys():
+        for ingress_ptr in list(hlir.p4_ingress_ptr.keys()):
             if not node.conditional_barrier:
                 node.conditional_barrier = _find_conditional_barrier(
                     ingress_ptr, node, {}
@@ -472,7 +472,7 @@ def _update_conditional_barriers(hlir):
                     hlir.p4_egress_ptr, node, {}
                 )
 
-    for _, node in hlir.p4_nodes.items():
+    for _, node in list(hlir.p4_nodes.items()):
         if not node._mark_used: continue
         if node.conditional_barrier == True:
             node.conditional_barrier = None
@@ -488,7 +488,7 @@ def _update_conditional_barriers(hlir):
     #         node.conditional_barrier = cb
 
 def _update_base_default_next(hlir):
-    for _, node in hlir.p4_nodes.items():
+    for _, node in list(hlir.p4_nodes.items()):
         if not node._mark_used: continue
         while node.base_default_next and not node.base_default_next._mark_used:
             node.base_default_next = node.base_default_next.base_default_next
@@ -498,16 +498,16 @@ def _remove_unused_conditions(hlir):
     while change:
         change = False
         conditions_used = set()
-        for _, node in hlir.p4_nodes.items():
+        for _, node in list(hlir.p4_nodes.items()):
             if not node._mark_used: continue
             cb = node.conditional_barrier
             if cb and isinstance(cb[0], p4_conditional_node):
                 conditions_used.add(cb[0])
 
         removed_conditions = set()
-        for _, p4_node in hlir.p4_nodes.items():
+        for _, p4_node in list(hlir.p4_nodes.items()):
             if not p4_node._mark_used: continue
-            for a, nt in p4_node.next_.items():
+            for a, nt in list(p4_node.next_.items()):
                 if not nt: continue
                 # if it is a next node of a used node, it has to be used...
                 assert(nt._mark_used)
@@ -522,13 +522,13 @@ def _remove_unused_conditions(hlir):
         assert(not (conditions_used & removed_conditions))
 
         for c in removed_conditions:
-            print "removing useless condition:", c
+            print("removing useless condition:", c)
             # print c.next_
             c._mark_used = False
             change = True
 
 def _purge_unused_nodes(hlir):
-    for _, node in hlir.p4_nodes.items():
+    for _, node in list(hlir.p4_nodes.items()):
         node._mark_used = False
 
     for ingress_ptr in hlir.p4_ingress_ptr:
@@ -542,9 +542,9 @@ def _purge_unused_nodes(hlir):
 
     _update_base_default_next(hlir)
 
-    for _, node in hlir.p4_nodes.items():
+    for _, node in list(hlir.p4_nodes.items()):
         if not node._mark_used:
-            print node, "is unused, removing it"
+            print(node, "is unused, removing it")
             name = node.name
             del hlir.p4_nodes[name]
             try:
@@ -570,9 +570,9 @@ def optimize_table_graph(hlir):
     # I am being lazy, and this is all tentative anyway
     while change:
         change = False
-        for _, p4_node in hlir.p4_nodes.items():
+        for _, p4_node in list(hlir.p4_nodes.items()):
 
-            for a, nt in p4_node.next_.items():
+            for a, nt in list(p4_node.next_.items()):
                 conditions = _get_all_conditions(p4_node, [])
                 if a in {True, False}:
                     conditions += [(p4_node.condition, a)]
@@ -586,7 +586,7 @@ def optimize_table_graph(hlir):
                         p4_node.next_[a] = nt.next_[cond_value]
                         change = True
 
-    for _, p4_node in hlir.p4_nodes.items():
+    for _, p4_node in list(hlir.p4_nodes.items()):
         del p4_node._modified_hdrs
 
     _purge_unused_nodes(hlir)
@@ -595,6 +595,6 @@ def optimize_table_graph(hlir):
     #     print p4_node, p4_node.conditional_barrier
 
 def print_graph(entry, tab = ""):
-    for k, next_table in entry.next_.items():
-        print tab, entry, "---", k, "--->", next_table
+    for k, next_table in list(entry.next_.items()):
+        print(tab, entry, "---", k, "--->", next_table)
         if next_table: print_graph(next_table, tab + "  ")

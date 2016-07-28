@@ -93,7 +93,9 @@ class p4_enum (object):
         if value in cls.values:
             return cls.values[value]
         else:
-            return object.__new__(cls, value)
+            v = super(p4_enum, cls).__new__(cls)
+            v.__init__(value)
+            return v
 
     def __init__ (self, value):
         self.value = value

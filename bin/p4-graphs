@@ -78,7 +78,7 @@ def main():
 
     if args.gen_dir:
         if not os.path.isdir(args.gen_dir):
-            print args.gen_dir, "is not a valid directory"
+            print( args.gen_dir, "is not a valid directory")
             sys.exit(1)
     gen_dir = os.path.abspath(args.gen_dir)
 
@@ -91,10 +91,10 @@ def main():
             h.add_primitives(json.load(fp))
 
     if not h.build():
-        print "Error while building HLIR"
+        print( "Error while building HLIR")
         sys.exit(1)
 
-    print "Generating files in directory", gen_dir
+    print( "Generating files in directory", gen_dir)
 
     basename = _get_p4_basename(args.source)
 

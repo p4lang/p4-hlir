@@ -17,20 +17,20 @@ import ast
 import inspect
 import logging
 
-from p4_core import *
-from p4_headers import *
-from p4_parser import *
-from p4_imperatives import *
-from p4_tables import *
-from p4_expressions import *
-from p4_stateful import *
-import exclusive_conditions
+from .p4_core import *
+from .p4_headers import *
+from .p4_parser import *
+from .p4_imperatives import *
+from .p4_tables import *
+from .p4_expressions import *
+from .p4_stateful import *
+from . import exclusive_conditions
 
 from collections import OrderedDict
 import re
 
-import table_dependency as dep
-import field_access
+from . import table_dependency as dep
+from . import field_access
 
 # def get_control_entry_points(hlir):
 #     control_entry_points = {}
@@ -72,7 +72,7 @@ def parse_pragmas(object_collection):
         }
     }
     """
-    for p4_object in object_collection.values():
+    for p4_object in list(object_collection.values()):
         p4_object._parsed_pragmas = OrderedDict()
         for pragma_str in p4_object._pragmas:
             pragma_tokens = re.split("\s+", pragma_str)
@@ -118,11 +118,11 @@ def p4_validate(hlir):
     ]
     for hlir_dict in p4_types:
         parse_pragmas(hlir_dict)
-        for _, p4_object in hlir_dict.items():
+        for _, p4_object in list(hlir_dict.items()):
             p4_object.build(hlir)
 
     # Flatten recursive field lists and confirm they contain no cycles
-    for field_list in hlir.p4_field_lists.values():
+    for field_list in list(hlir.p4_field_lists.values()):
         field_list.flatten(hlir)
 
     # Figure out which header fields are given values from stream calculations
@@ -140,7 +140,7 @@ def p4_validate(hlir):
         parse_state = parse_states_to_visit.pop(0)
         if parse_state not in visited_parse_states:
             visited_parse_states.add(parse_state)
-            for branch_key, dst in parse_state.branch_to.items():
+            for branch_key, dst in list(parse_state.branch_to.items()):
                 if isinstance(dst, p4_control_flow):
                     # Rewrite the parse state's destination to the first
                     # node in the control function's equivalent table graph
@@ -167,7 +167,7 @@ def p4_validate(hlir):
     if len(hlir.p4_ingress_ptr) == 0:
         raise p4_compiler_msg("Parser never returns to control-flow")
 
-    for _, parser_exception in hlir.p4_parser_exceptions.items():
+    for _, parser_exception in list(hlir.p4_parser_exceptions.items()):
         return_ = parser_exception.return_or_drop
         if not isinstance(return_, p4_control_flow): continue
         parser_exception.return_or_drop = control_entry_points[return_]

@@ -17,7 +17,7 @@ class Dep(object):
     (REVERSE_READ,
      SUCCESSOR,
      ACTION,
-     MATCH) = range(4)
+     MATCH) = list(range(4))
 
     def __init__(self, from_, to, fields, dependency_type):
         self.from_ = from_

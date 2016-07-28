@@ -92,7 +92,7 @@ class Graph:
                 return False
             if cur.mark != 2:
                 cur.mark = 1
-                for node_to, edge in cur.edges.items():
+                for node_to, edge in list(cur.edges.items()):
                     if not visit(node_to, sorted_list):
                         return False
                 cur.mark = 2
@@ -101,15 +101,15 @@ class Graph:
 
         has_cycle = False
         sorted_list = []
-        for n in self.nodes.values():
+        for n in list(self.nodes.values()):
             # 0 is unmarked, 1 is temp, 2 is permanent
             n.mark = 0
-        for n in self.nodes.values():
+        for n in list(self.nodes.values()):
             if n.mark == 0:
                 if not visit(n, sorted_list):
                     has_cycle = True
                     break
-        for n in self.nodes.values():
+        for n in list(self.nodes.values()):
             del n.mark
 
         return has_cycle, sorted_list
@@ -144,7 +144,7 @@ class Graph:
             stage = stage_list[i]
             stage_dependencies = stage_dependencies_list[i]
             stage.add(table)
-            for node_to, edge in table.edges.items():
+            for node_to, edge in list(table.edges.items()):
                 type_ = edge.type_
                 if type_ > 0 and type_ > stage_dependencies[node_to]:
                     stage_dependencies[node_to] = type_                
@@ -152,7 +152,7 @@ class Graph:
         for stage in stage_list:
             if not show_conds:
                 stage = [table for table in stage if table.type_ is not Node.CONDITION]
-            print map(lambda t: t.name, stage)
+            print([t.name for t in stage])
             
         # print map(lambda t: t.name, sorted_list)
         return nb_stages
@@ -170,7 +170,7 @@ class Graph:
         out.write("digraph " + self.name + " {\n")
 
         # set conditional tables to be represented as boxes
-        for node in self.nodes.values():
+        for node in list(self.nodes.values()):
             if node.type_ != Node.CONDITION: continue
             if show_condition_str:
                 label = "\"" + node.name + "\\n" +\
@@ -180,8 +180,8 @@ class Graph:
                 label = node.name
             out.write(node.name + " [shape=box " + label + "];\n")
 
-        for node in self.nodes.values():
-            for node_to, edge in node.edges.items():
+        for node in list(self.nodes.values()):
+            for node_to, edge in list(node.edges.items()):
                 if not show_control_flow and edge.type_ == Dependency.CONTROL_FLOW:
                     continue
                 
@@ -234,7 +234,7 @@ def generate_graph(p4_root, name):
             graph.set_root(node)
             root_set = True
 
-        for table, dep in nt.dependencies_for.items():
+        for table, dep in list(nt.dependencies_for.items()):
             node_to = _graph_get_or_add_node(graph, table)
             edge = Edge(dep)
             node.add_edge(node_to, edge)
@@ -252,7 +252,7 @@ def generate_graph(p4_root, name):
 
 # returns a rmt_table_graph object for ingress
 def build_table_graph_ingress(hlir):
-    return generate_graph(hlir.p4_ingress_ptr.keys()[0], "ingress")
+    return generate_graph(list(hlir.p4_ingress_ptr.keys())[0], "ingress")
 
 # returns a rmt_table_graph object for egress
 def build_table_graph_egress(hlir):
